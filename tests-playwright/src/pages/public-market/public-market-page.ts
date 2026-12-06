@@ -2,6 +2,8 @@ import { expect } from '@playwright/test'
 import { MarketBoardPage } from './market-board-page'
 
 export class PublicMarketPage extends MarketBoardPage {
+  private searchedHeadline = ''
+
   private get priceBoard() {
     return this.page.locator('.quotes tbody')
   }
@@ -65,7 +67,8 @@ export class PublicMarketPage extends MarketBoardPage {
 
   async staleProviderQuote() {
     await expect(this.source).toContainText('Delayed')
-    await expect(this.page.getByText('Unavailable over 24 hours')).toBeVisible()
+    await expect(this.source).toContainText('Published snapshot')
+    await expect(this.retryButton).toBeVisible()
   }
 
   async plannerPromotion() {
@@ -338,7 +341,8 @@ export class PublicMarketPage extends MarketBoardPage {
 
   async delayedQuote(originalTime: string) {
     const source = this.source
-    await expect(source).toHaveText('Delayed · ' + originalTime)
+    await expect(source).toContainText('Delayed · ')
+    await expect(source).toContainText(originalTime)
     await expect(this.priceBoard).toContainText('$100.00')
   }
 
@@ -408,20 +412,23 @@ export class PublicMarketPage extends MarketBoardPage {
 
   async retainedCachedPrice(stamp: string) {
     const source = this.source
-    await expect(source).toHaveText('Delayed · ' + stamp)
+    await expect(source).toContainText('Browser cache · ' + stamp)
     await expect(this.priceBoard).toContainText('$321.00')
   }
   async filterPublisherHeadlines() {
     await this.page.goto('/news')
     await this.page.getByTestId('news-source').selectOption('Bitcoin Optech')
-    await this.page.getByTestId('news-search').fill('Newsletter')
+    const articles = this.page.locator('.news-list li a')
+    await expect(articles.nth(1)).toBeVisible()
+    this.searchedHeadline = (await articles.first().innerText()).trim().replace(/\s*↗$/, '')
+    await this.page.getByTestId('news-search').fill(this.searchedHeadline)
   }
 
   async verifyPublisherHeadlines() {
     const articles = this.page.locator('.news-list li')
-    await expect(articles.first()).toBeVisible()
+    await expect(articles).toHaveCount(1)
     await expect(articles.filter({ hasNotText: 'Bitcoin Optech' })).toHaveCount(0)
-    await expect(articles.filter({ hasNotText: 'Newsletter' })).toHaveCount(0)
+    await expect(articles.first().getByRole('link')).toHaveText(this.searchedHeadline + ' ↗')
     await expect(articles.first().getByRole('link')).toHaveAttribute(
       'href',
       /^https:\/\/bitcoinops\.org\//,
@@ -445,14 +452,59 @@ export class PublicMarketPage extends MarketBoardPage {
   }
 
   async selectMarketSearch() {
+    await this.verifyMarketOrder(['ETH', 'SOL', 'BTC'])
     await this.page.getByTestId('market-sort').selectOption('price')
+    await this.verifyMarketOrder(['BTC', 'SOL', 'ETH'])
     await this.page.getByTestId('market-category').selectOption('Smart contracts')
+    await this.verifyMarketOrder(['SOL', 'ETH'])
     await this.page.getByTestId('asset-search').fill('eth')
+  }
+
+  private async verifyMarketOrder(symbols: string[]) {
+    const assets = this.page.locator('.quotes tbody [data-testid^="select-"]')
+    await expect(assets).toHaveCount(symbols.length)
+    for (const [index, symbol] of symbols.entries()) {
+      await expect(assets.nth(index)).toHaveAttribute('data-testid', 'select-' + symbol)
+    }
   }
 
   async verifySelectedEthereum() {
     const assets = this.page.locator('.quotes tbody [data-testid^="select-"]')
     await expect(assets).toHaveCount(1)
     await expect(assets.first()).toHaveAttribute('data-testid', 'select-ETH')
+  }
+  async retainedQuoteRegression() {
+    await expect(this.retryButton).toBeVisible()
+    await expect(this.source).toContainText('Browser cache')
+    await expect(this.priceBoard).toContainText('$100.00')
+  }
+
+  async retryQuotes() {
+    await this.retryButton.click()
+  }
+
+  async refreshedQuoteRegression() {
+    await expect(this.source).toContainText('CoinMarketCap API')
+    await expect(this.priceBoard).toContainText('$120.00')
+  }
+
+  async filterSavedBitcoin() {
+    await this.page.getByTestId('star-BTC').click()
+    await this.page.getByTestId('tab-Watchlist').click()
+    await this.page.getByTestId('market-category').selectOption('Stablecoin')
+  }
+
+  async filteredWatchlist() {
+    await expect(this.priceBoard.locator('tr')).toHaveCount(0)
+    await expect(this.page.getByText('No matching assets for these filters.')).toBeVisible()
+    await expect(this.page.getByText('Star an asset in Market to save it here.')).toHaveCount(0)
+  }
+
+  async clearMarketFilters() {
+    await this.page.getByRole('button', { name: 'Clear filters' }).click()
+  }
+
+  async previousPublishedPrice() {
+    await expect(this.page.getByTestId('return-brief')).toContainText('+10.00%')
   }
 }

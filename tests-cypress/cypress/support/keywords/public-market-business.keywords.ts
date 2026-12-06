@@ -9,8 +9,11 @@ function openMarketWithQuotes(path = '/') {
 
 export function action_filterMarket() {
   openMarketWithQuotes()
+  page.verifyBoard(['ETH', 'SOL', 'BTC'])
   page.select('market-sort', 'price')
+  page.verifyBoard(['BTC', 'SOL', 'ETH'])
   page.select('market-category', 'Smart contracts')
+  page.verifyBoard(['SOL', 'ETH'])
   page.enter('asset-search', 'eth')
 }
 export const check_filteredMarket = () => page.verifyBoard(['ETH'])
@@ -24,8 +27,7 @@ export function action_compareBitcoinAndEthereum() {
   page.select('peer', 'ETH')
 }
 export function check_comparison() {
-  page.result('compare-research', 'Bitcoin')
-  page.result('compare-research', 'Ethereum')
+  page.verifyComparison(['Bitcoin', 'Ethereum'], ['$200.00', '$50.00'])
 }
 
 export function action_saveBitcoinHolding() {
@@ -38,7 +40,7 @@ export function action_saveBitcoinHolding() {
   page.enter('cost-fees', '4')
   page.click('save-cost')
 }
-export const check_holdingProfit = () => page.result('portfolio-profit', '$196.00')
+export const check_holdingProfit = () => page.exactResult('portfolio-profit', '$196.00')
 export function action_revisitHoldings() {
   page.open('/')
   page.click('tab-Holdings')
@@ -57,7 +59,7 @@ export const check_brief = () => page.result('daily-brief', 'Bitcoin')
 export function action_filterNews() {
   page.open('/news')
   page.select('news-source', 'Bitcoin Optech')
-  page.enter('news-search', 'Newsletter')
+  page.searchForOnePublisherHeadline()
 }
 export const check_news = () => page.verifyPublisherNews()
 
@@ -69,7 +71,11 @@ export function action_exploreGuide() {
 export const check_guide = () => page.verifyGuide()
 
 export function action_chooseChartPeriod(period: string) {
+  cy.intercept('GET', 'https://s3.tradingview.com/**', { body: '' }).as('chartProvider')
   openMarketWithQuotes('/asset/BTC')
   page.click('chart-' + period)
 }
-export const check_chartPeriod = (period: string) => page.verifyChartPeriod(period)
+export function check_chartPeriod(period: string) {
+  page.verifyChartPeriod(period)
+  cy.get('@chartProvider.all').should('have.length', 0)
+}

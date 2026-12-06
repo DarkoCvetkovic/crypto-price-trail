@@ -8,7 +8,7 @@ function bitcoin(price: number, time = Date.now()) {
 type Quote = ReturnType<typeof bitcoin>
 export class MarketEnvironment {
   constructor(readonly page: Page) {}
-  private start = new Date('2026-12-01T12:00:00Z')
+  private start = new Date()
   private quotes: Quote[] = []
   private offline = false
   private errors: string[] = []
@@ -24,6 +24,19 @@ export class MarketEnvironment {
   async serveGuestQuotes() {
     const { page } = this
     await serveMarketQuotes(page)
+  }
+
+  serveBusinessMarket() {
+    const updated = new Date().toISOString()
+    return this.page.route('**/api/public/market', r =>
+      r.fulfill({
+        json: [
+          { name: 'Ethereum', symbol: 'ETH', price: 50, change: -2, rank: 1, updated },
+          { name: 'Solana', symbol: 'SOL', price: 100, change: 0, rank: 2, updated },
+          { name: 'Bitcoin', symbol: 'BTC', price: 200, change: 3, rank: 3, updated },
+        ],
+      }),
+    )
   }
 
   async serveStaleQuote() {
@@ -202,8 +215,61 @@ export class MarketEnvironment {
 
   async freezeGuestQuotes() {
     const { page } = this
-    const snapshotTime = '2026-12-01T12:00:00.000Z'
+    const snapshotTime = new Date().toISOString()
     await page.clock.setFixedTime(new Date(snapshotTime))
     await serveMarketQuotes(page, snapshotTime)
+  }
+  private quoteRegression = {
+    cache: bitcoin(100, Date.now() - 120_000),
+    baseline: bitcoin(110, Date.now() - 60_000),
+    newestObservation: { time: Date.now(), price: 115 },
+  }
+
+  async seedQuoteRegression() {
+    const { cache, baseline, newestObservation } = this.quoteRegression
+    this.quotes = [bitcoin(50, Date.parse(cache.updated) - 60_000)]
+    await this.routeQuotes()
+    await this.page.addInitScript(
+      seed => {
+        localStorage.setItem('crypto-price-trail-provider-quotes-v1', JSON.stringify([seed.cache]))
+        localStorage.setItem(
+          'crypto-price-trail-last-visit',
+          JSON.stringify({
+            savedAt: seed.baseline.updated,
+            coins: [seed.baseline],
+          }),
+        )
+        localStorage.setItem(
+          'crypto-price-trail-observations',
+          JSON.stringify({ BTC: [seed.newestObservation] }),
+        )
+      },
+      { cache, baseline, newestObservation },
+    )
+  }
+
+  async verifyQuoteRegressionStorage() {
+    const stored = await this.page.evaluate(() => ({
+      cache: JSON.parse(localStorage.getItem('crypto-price-trail-provider-quotes-v1') ?? '[]'),
+      baseline: JSON.parse(localStorage.getItem('crypto-price-trail-last-visit') ?? '{}'),
+      observations: JSON.parse(localStorage.getItem('crypto-price-trail-observations') ?? '{}'),
+    }))
+    expect(stored.cache).toEqual([this.quoteRegression.cache])
+    expect(stored.baseline.coins[0].updated).toBe(this.quoteRegression.baseline.updated)
+    expect(stored.observations.BTC.at(-1)).toEqual(this.quoteRegression.newestObservation)
+  }
+
+  updateQuoteRegression() {
+    this.quotes = [bitcoin(120, Date.now() + 1000)]
+  }
+
+  async replacePublishedQuote() {
+    const previous = await this.page.evaluate(() => {
+      const visit = JSON.parse(localStorage.getItem('crypto-price-trail-last-visit') ?? '{}')
+      return visit.coins?.find((coin: { symbol: string }) => coin.symbol === 'BTC')
+    })
+    expect(previous?.price).toBeGreaterThan(0)
+    this.quotes = [bitcoin(previous.price * 1.1)]
+    this.offline = false
   }
 }

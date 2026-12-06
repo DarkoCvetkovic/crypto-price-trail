@@ -32,6 +32,6 @@ class FilesSmokeTest extends BaseTest {
     void downloadsPortfolioInSelectedFormat(String format) {
         files.actionOpenFiles();
         files.actionDownloadPortfolio(format);
-        files.checkDownloadedPortfolio(format);
+        files.checkDownloadedPortfolio(downloads, format);
     }
 }

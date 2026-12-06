@@ -4,6 +4,8 @@ import com.cryptopricetrail.selenium.pages.FilesPage;
 import io.qameta.allure.Allure;
 import org.openqa.selenium.WebDriver;
 
+import java.nio.file.Path;
+
 /**
  * Files keywords: specs call these, never the page object directly.
  */
@@ -27,8 +29,9 @@ public class FilesKeywords {
         Allure.step("Download portfolio as " + format, () -> filesPage.downloadPortfolio(format));
     }
 
-    public void checkDownloadedPortfolio(String format) {
-        Allure.step("Verify the export confirmation for " + format, () -> filesPage.verifyDownload(format));
+    public void checkDownloadedPortfolio(Path downloads, String format) {
+        Allure.step("Verify real downloaded portfolio file and seeded contents for " + format,
+                () -> filesPage.verifyDownload(downloads, format));
     }
 
     public void actionUploadLogo(java.nio.file.Path path) {

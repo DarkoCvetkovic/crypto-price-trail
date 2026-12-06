@@ -1,5 +1,6 @@
 package com.cryptopricetrail.selenium.smoke;
 
+import com.cryptopricetrail.selenium.api.ApiClient;
 import com.cryptopricetrail.selenium.constants.Users;
 import com.cryptopricetrail.selenium.core.BaseTest;
 import com.cryptopricetrail.selenium.keywords.FilesKeywords;
@@ -8,6 +9,8 @@ import org.junit.jupiter.api.io.TempDir;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
+
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 
 class FilesAdminUploadTest extends BaseTest {
     @Test
@@ -19,5 +22,7 @@ class FilesAdminUploadTest extends BaseTest {
         files.actionOpenFiles();
         files.actionUploadLogo(logo);
         files.checkLogoUpload();
+        assertArrayEquals(Files.readAllBytes(logo), ApiClient.getCoinLogo(1),
+                "Uploaded logo is served back for the selected coin");
     }
 }

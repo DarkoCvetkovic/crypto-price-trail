@@ -9,6 +9,8 @@ import org.openqa.selenium.support.ui.Select;
 import java.util.List;
 
 public class PublicMarketPage extends BasePage {
+    private String searchedHeadline;
+
     public PublicMarketPage(WebDriver driver) {
         super(driver);
     }
@@ -34,15 +36,23 @@ public class PublicMarketPage extends BasePage {
     }
 
     public void filterEthereum() {
+        verifyMarketOrder(List.of("ETH", "SOL", "BTC"));
         selectByValue(byTestId("market-sort"), "price");
+        verifyMarketOrder(List.of("BTC", "ETH", "SOL"));
         selectByVisibleText("market-category", "Smart contracts");
+        verifyMarketOrder(List.of("ETH", "SOL"));
         type(byTestId("asset-search"), "eth");
     }
 
     public void verifyOnlyEthereum() {
+        verifyMarketOrder(List.of("ETH"));
+    }
+
+    private void verifyMarketOrder(List<String> symbols) {
         By rows = By.cssSelector(".quotes tbody [data-testid^='select-']");
+        var expected = symbols.stream().map(s -> "select-" + s).toList();
         wait.until(d -> d.findElements(rows).stream().map(a -> a.getDomAttribute("data-testid"))
-                .toList().equals(List.of("select-ETH")));
+                .toList().equals(expected));
     }
 
     public void openFilteredEthereum() {
@@ -68,9 +78,12 @@ public class PublicMarketPage extends BasePage {
     }
 
     public void verifyComparison() {
-        awaitTextContains(byTestId("compare-research"), "Bitcoin");
-        awaitTextContains(byTestId("compare-research"), "Ethereum");
-        awaitTextContains(byTestId("compare-research"), "$64,000");
+        By headers = By.cssSelector(".comparison-table thead th");
+        By prices = By.cssSelector(".comparison-table tbody tr:first-child td");
+        wait.until(d -> d.findElements(headers).stream().map(WebElement::getText)
+                .toList().equals(List.of("Metric", "Bitcoin", "Ethereum")));
+        wait.until(d -> d.findElements(prices).stream().map(WebElement::getText)
+                .toList().equals(List.of("$64,000.00", "$3,500.00")));
     }
 
     public void saveHolding() {
@@ -90,7 +103,7 @@ public class PublicMarketPage extends BasePage {
     }
 
     public void verifyHoldingProfit() {
-        awaitTextContains(byTestId("portfolio-profit"), "$7,990.00");
+        wait.until(ExpectedConditions.textToBe(byTestId("portfolio-profit"), "$7,990.00"));
     }
 
     public void convertTwoBitcoin() {
@@ -100,7 +113,7 @@ public class PublicMarketPage extends BasePage {
     }
 
     public void verifyUsdConversion() {
-        awaitTextContains(By.cssSelector(".converter output"), "128,000 USD");
+        wait.until(ExpectedConditions.textToBe(By.cssSelector(".converter output"), "128,000 USD"));
     }
 
     public void openMovers() {
@@ -119,17 +132,20 @@ public class PublicMarketPage extends BasePage {
     public void filterNews() {
         openPath("/news");
         selectByVisibleText("news-source", "Bitcoin Optech");
-        type(byTestId("news-search"), "Newsletter");
+        By links = By.cssSelector(".news-list li a");
+        wait.until(d -> d.findElements(links).size() > 1);
+        searchedHeadline = awaitVisible(links).getText().strip().replaceFirst("\\s*↗$", "");
+        type(byTestId("news-search"), searchedHeadline);
     }
 
     public void verifyNews() {
         By items = By.cssSelector(".news-list li");
         wait.until(d -> {
             List<WebElement> articles = d.findElements(items);
-            return !articles.isEmpty() && articles.stream().allMatch(article -> {
+            return articles.size() == 1 && articles.stream().allMatch(article -> {
                 WebElement link = article.findElement(By.tagName("a"));
                 return article.getText().contains("Bitcoin Optech")
-                        && link.getText().contains("Newsletter")
+                        && link.getText().strip().replaceFirst("\\s*↗$", "").equals(searchedHeadline)
                         && link.getDomAttribute("href").startsWith("https://bitcoinops.org/");
             });
         });
@@ -155,6 +171,7 @@ public class PublicMarketPage extends BasePage {
     public void verifyChartPeriod(String period) {
         awaitPressed("chart-" + period);
         awaitVisible(byTestId("load-chart"));
+        wait.until(d -> d.findElements(By.cssSelector(".chart-host script, .chart-host iframe")).isEmpty());
     }
 
     private void selectByVisibleText(String id, String label) {

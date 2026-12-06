@@ -8,7 +8,9 @@ import org.openqa.selenium.edge.EdgeOptions;
 import org.openqa.selenium.firefox.FirefoxDriver;
 import org.openqa.selenium.firefox.FirefoxOptions;
 
+import java.nio.file.Path;
 import java.util.List;
+import java.util.Map;
 
 /**
  * Creates WebDriver instances for the configured browser; Selenium Manager
@@ -23,12 +25,17 @@ public final class DriverFactory {
     private DriverFactory() {
     }
 
-    public static WebDriver create() {
+    public static WebDriver create(Path downloads) {
+        var chromePrefs = Map.<String, Object>of(
+                "download.default_directory", downloads.toAbsolutePath().toString(),
+                "download.prompt_for_download", false,
+                "download.directory_upgrade", true);
         String browser = Config.browser();
         boolean headless = Config.headless();
         return switch (browser) {
             case "edge" -> {
                 EdgeOptions options = new EdgeOptions();
+                options.setExperimentalOption("prefs", chromePrefs);
                 options.addArguments(CHROMIUM_ARGS);
                 if (headless) {
                     options.addArguments(CHROMIUM_HEADLESS_ARGS);
@@ -37,6 +44,7 @@ public final class DriverFactory {
             }
             case "chrome" -> {
                 ChromeOptions options = new ChromeOptions();
+                options.setExperimentalOption("prefs", chromePrefs);
                 options.addArguments(CHROMIUM_ARGS);
                 if (headless) {
                     options.addArguments(CHROMIUM_HEADLESS_ARGS);
@@ -45,6 +53,9 @@ public final class DriverFactory {
             }
             case "firefox" -> {
                 FirefoxOptions options = new FirefoxOptions();
+                options.addPreference("browser.download.folderList", 2);
+                options.addPreference("browser.download.dir", downloads.toAbsolutePath().toString());
+                options.addPreference("browser.helperApps.neverAsk.saveToDisk", "text/csv,application/json");
                 if (headless) {
                     options.addArguments("-headless");
                 }
