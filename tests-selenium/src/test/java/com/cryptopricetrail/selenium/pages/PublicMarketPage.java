@@ -1,6 +1,7 @@
 package com.cryptopricetrail.selenium.pages;
 
 import org.openqa.selenium.By;
+import org.openqa.selenium.Keys;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.support.ui.ExpectedConditions;
@@ -109,7 +110,9 @@ public class PublicMarketPage extends BasePage {
     public void convertTwoBitcoin() {
         click(byTestId("header-converter"));
         selectByValue(By.cssSelector(".converter label:nth-of-type(2) select"), "BTC");
-        type(By.cssSelector(".converter input"), "2");
+        By amount = By.cssSelector(".converter input");
+        awaitVisible(amount).sendKeys(Keys.chord(Keys.CONTROL, "a"), "2");
+        wait.until(ExpectedConditions.domPropertyToBe(awaitVisible(amount), "value", "2"));
     }
 
     public void verifyUsdConversion() {

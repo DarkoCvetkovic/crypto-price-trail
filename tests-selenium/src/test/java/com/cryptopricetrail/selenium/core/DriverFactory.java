@@ -3,6 +3,7 @@ package com.cryptopricetrail.selenium.core;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.chrome.ChromeDriver;
 import org.openqa.selenium.chrome.ChromeOptions;
+import org.openqa.selenium.chromium.ChromiumDriver;
 import org.openqa.selenium.edge.EdgeDriver;
 import org.openqa.selenium.edge.EdgeOptions;
 import org.openqa.selenium.firefox.FirefoxDriver;
@@ -40,7 +41,7 @@ public final class DriverFactory {
                 if (headless) {
                     options.addArguments(CHROMIUM_HEADLESS_ARGS);
                 }
-                yield new EdgeDriver(options);
+                yield configureHeadlessDownloads(new EdgeDriver(options), downloads, headless);
             }
             case "chrome" -> {
                 ChromeOptions options = new ChromeOptions();
@@ -49,7 +50,7 @@ public final class DriverFactory {
                 if (headless) {
                     options.addArguments(CHROMIUM_HEADLESS_ARGS);
                 }
-                yield new ChromeDriver(options);
+                yield configureHeadlessDownloads(new ChromeDriver(options), downloads, headless);
             }
             case "firefox" -> {
                 FirefoxOptions options = new FirefoxOptions();
@@ -64,4 +65,17 @@ public final class DriverFactory {
             default -> throw new IllegalArgumentException("Unsupported browser: " + browser);
         };
     }
+    private static ChromiumDriver configureHeadlessDownloads(ChromiumDriver driver, Path downloads, boolean headless) {
+        if (headless) {
+            try {
+                driver.executeCdpCommand("Browser.setDownloadBehavior", Map.of(
+                        "behavior", "allow", "downloadPath", downloads.toAbsolutePath().toString()));
+            } catch (RuntimeException error) {
+                driver.quit();
+                throw error;
+            }
+        }
+        return driver;
+    }
+
 }

@@ -86,7 +86,10 @@ export class MarketEnvironment {
   }
 
   repriceHolding() {
-    this.quotes[0].price = 300
+    // A genuine reprice is a new quote, not another price for the same instant.
+    const previous = this.quotes[0]
+    if (!previous) throw new Error('Seed the first holding quote before repricing')
+    this.quotes = [bitcoin(300, Date.parse(previous.updated) + 1_000)]
   }
 
   async serveConverterQuote() {
