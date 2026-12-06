@@ -1,0 +1,28 @@
+export const researchQuotes = [
+  {
+    name: 'Bitcoin',
+    symbol: 'BTC',
+    price: 120,
+    change: 2,
+    marketCap: 1000,
+    volume24h: 200,
+    change7d: 3,
+    change30d: 4,
+    supply: 10,
+    tags: ['payments'],
+    updated: '2026-12-03T09:00:00Z',
+  },
+  {
+    name: 'Ethereum',
+    symbol: 'ETH',
+    price: 50,
+    change: -1,
+    marketCap: 2000,
+    volume24h: 100,
+    change7d: -2,
+    change30d: 1,
+    supply: 40,
+    tags: ['smart-contracts'],
+    updated: '2026-12-03T09:00:00Z',
+  },
+]

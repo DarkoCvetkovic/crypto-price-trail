@@ -1,8 +1,8 @@
-import type { Page } from '@playwright/test'
 import { routes } from '../constants/routes'
-import { expect, test } from '../fixtures/fixtures'
+import { test } from '../fixtures/fixtures'
 import type { LoginCredentials } from '../models/auth'
 import type { HeaderPage } from '../pages/layout/header-page'
+import type { NavigationPage } from '../pages/layout/navigation-page'
 import type { LoginPage } from '../pages/login/login-page'
 
 export async function action_openLoginPage(loginPage: LoginPage): Promise<void> {
@@ -50,9 +50,12 @@ export async function action_submitEmptyLoginForm(loginPage: LoginPage): Promise
   })
 }
 
-export async function action_attemptVisit(page: Page, path: string): Promise<void> {
+export async function action_attemptVisit(
+  navigationPage: NavigationPage,
+  path: string,
+): Promise<void> {
   await test.step(`Attempt to open the path directly: ${path}`, async () => {
-    await page.goto(path)
+    await navigationPage.open(path)
   })
 }
 
@@ -92,14 +95,14 @@ export async function check_loginServerError(loginPage: LoginPage, message: stri
   })
 }
 
-export async function check_redirectedToLogin(page: Page): Promise<void> {
+export async function check_redirectedToLogin(navigationPage: NavigationPage): Promise<void> {
   await test.step('Verify the visitor was redirected to the login page', async () => {
-    await expect(page).toHaveURL(new RegExp(`${routes.login}`))
+    await navigationPage.verifyUrl(new RegExp(`${routes.login}`))
   })
 }
 
-export async function check_landedOn(page: Page, path: string): Promise<void> {
+export async function check_landedOn(navigationPage: NavigationPage, path: string): Promise<void> {
   await test.step(`Verify the browser landed on: ${path}`, async () => {
-    await expect(page).toHaveURL(new RegExp(`${path}$`))
+    await navigationPage.verifyUrl(new RegExp(`${path}$`))
   })
 }
