@@ -56,9 +56,15 @@ export const publicMarketBusinessPage = {
     cy.contains('.rank-columns article', 'Losers').should('contain.text', 'Ethereum')
   },
   searchForOnePublisherHeadline: () => {
-    cy.get('.news-list li a')
-      .should(links => expect(links.length).to.be.greaterThan(1))
+    cy.get('.news-list li')
+      .should(items => {
+        expect(items.length).to.be.greaterThan(1)
+        for (const item of items) {
+          expect(item.querySelector('a')?.getAttribute('href')).to.match(/^https:\/\/bitcoinops\.org\//)
+        }
+      })
       .first()
+      .find('a')
       .invoke('text')
       .then(text => {
         const title = text.trim().replace(/\s*↗$/, '')
