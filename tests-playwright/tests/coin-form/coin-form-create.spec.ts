@@ -15,7 +15,7 @@ test.describe('Coin form create', { tag: '@coin-form' }, () => {
   })
 
   test('creates a coin and lists it in the markets table', async ({
-    page,
+    navigationPage,
     coinFormPage,
     marketsPage,
   }) => {
@@ -24,7 +24,7 @@ test.describe('Coin form create', { tag: '@coin-form' }, () => {
 
     await action_openNewCoinForm(coinFormPage)
     await action_submitNewCoin(coinFormPage, coinName, symbol)
-    await check_landedOn(page, routes.markets)
+    await check_landedOn(navigationPage, routes.markets)
     await action_searchCoins(marketsPage, symbol)
     await check_coinRowVisible(marketsPage, symbol)
   })

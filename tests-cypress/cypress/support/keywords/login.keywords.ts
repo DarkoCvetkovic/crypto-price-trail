@@ -1,6 +1,7 @@
 import { routes } from '../constants/routes'
 import type { LoginCredentials } from '../models/auth'
 import { headerPage } from '../pages/layout/header-page'
+import { navigationPage } from '../pages/layout/navigation-page'
 import { loginPage } from '../pages/login/login-page'
 
 export function action_openLoginPage() {
@@ -28,7 +29,7 @@ export function check_loginShellReady() {
 export function check_landedOnDashboard() {
   cy.log('Verify redirect to the dashboard after sign-in')
 
-  cy.location('pathname').should('eq', routes.dashboard)
+  navigationPage.verifyPath(routes.dashboard)
 }
 
 export function check_loginValidationErrors() {
@@ -60,7 +61,7 @@ export function action_submitEmptyLoginForm() {
 export function action_attemptVisit(path: string) {
   cy.log(`Attempt to open the path directly: ${path}`)
 
-  cy.visit(path)
+  navigationPage.open(path)
 }
 
 export function action_logout() {
@@ -90,11 +91,11 @@ export function check_noUsernameError() {
 export function check_redirectedToLogin() {
   cy.log('Verify the visitor was redirected to the login page')
 
-  cy.location('pathname').should('eq', routes.login)
+  navigationPage.verifyPath(routes.login)
 }
 
 export function check_landedOn(path: string) {
   cy.log(`Verify the browser landed on: ${path}`)
 
-  cy.location('pathname').should('eq', path)
+  navigationPage.verifyPath(path)
 }

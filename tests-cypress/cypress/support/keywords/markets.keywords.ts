@@ -1,4 +1,5 @@
 import { routes } from '../constants/routes'
+import { navigationPage } from '../pages/layout/navigation-page'
 import { marketsPage } from '../pages/markets/markets-page'
 
 export function action_openMarkets() {
@@ -72,7 +73,7 @@ export function check_marketsShellReady() {
 export function check_landedOnMarkets() {
   cy.log('Verify navigation to the markets page')
 
-  cy.location('pathname').should('eq', routes.markets)
+  navigationPage.verifyPath(routes.markets)
 }
 
 export function check_firstCoinRow(symbol: string) {

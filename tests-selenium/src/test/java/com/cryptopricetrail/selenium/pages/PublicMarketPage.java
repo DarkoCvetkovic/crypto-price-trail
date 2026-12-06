@@ -13,9 +13,13 @@ public class PublicMarketPage extends BasePage {
         click(byTestId("select-" + symbol));
     }
 
-    public void verifyDeepLink(String symbol, String name) {
+    public void reloadAsset(String symbol) {
         awaitPath("/asset/" + symbol);
         driver.navigate().refresh();
+    }
+
+    public void verifyAssetDetail(String symbol, String name) {
+        awaitPath("/asset/" + symbol);
         awaitTextContains(By.tagName("h1"), name);
     }
 }

@@ -1,0 +1,67 @@
+name: Browser regression
+on:
+  pull_request:
+    paths:
+      - 'tests-playwright/**'
+      - 'tests-cypress/**'
+      - 'tests-selenium/**'
+      - '.github/workflows/browser-regression.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [playwright, cypress, selenium]
+    defaults:
+      run:
+        working-directory: tests-${{ matrix.suite }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: ./.github/actions/boot-app
+      - name: Install locked dependencies
+        if: matrix.suite != 'selenium'
+        run: npm ci
+      - name: Validate browser suite
+        if: matrix.suite != 'selenium'
+        run: npm run validate
+      - name: Install Playwright browsers
+        if: matrix.suite == 'playwright'
+        run: npx playwright install --with-deps chromium firefox webkit
+      - name: Run playwright
+        if: matrix.suite == 'playwright'
+        env:
+          STANDARD_USERNAME: ${{ secrets.STANDARD_USERNAME }}
+          STANDARD_PASSWORD: ${{ secrets.STANDARD_PASSWORD }}
+          ADMIN_USERNAME: ${{ secrets.ADMIN_USERNAME }}
+          ADMIN_PASSWORD: ${{ secrets.ADMIN_PASSWORD }}
+          LOCKED_USERNAME: ${{ secrets.LOCKED_USERNAME }}
+          LOCKED_PASSWORD: ${{ secrets.LOCKED_PASSWORD }}
+        run: npm test
+      - name: Run cypress
+        if: matrix.suite == 'cypress'
+        env:
+          CYPRESS_STANDARD_USERNAME: ${{ secrets.STANDARD_USERNAME }}
+          CYPRESS_STANDARD_PASSWORD: ${{ secrets.STANDARD_PASSWORD }}
+          CYPRESS_ADMIN_USERNAME: ${{ secrets.ADMIN_USERNAME }}
+          CYPRESS_ADMIN_PASSWORD: ${{ secrets.ADMIN_PASSWORD }}
+          CYPRESS_LOCKED_USERNAME: ${{ secrets.LOCKED_USERNAME }}
+          CYPRESS_LOCKED_PASSWORD: ${{ secrets.LOCKED_PASSWORD }}
+        run: npm run cy:run
+      - name: Run selenium
+        if: matrix.suite == 'selenium'
+        env:
+          CRYPTO_PRICE_TRAIL_BROWSER: chrome
+          STANDARD_USERNAME: ${{ secrets.STANDARD_USERNAME }}
+          STANDARD_PASSWORD: ${{ secrets.STANDARD_PASSWORD }}
+          ADMIN_USERNAME: ${{ secrets.ADMIN_USERNAME }}
+          ADMIN_PASSWORD: ${{ secrets.ADMIN_PASSWORD }}
+          LOCKED_USERNAME: ${{ secrets.LOCKED_USERNAME }}
+          LOCKED_PASSWORD: ${{ secrets.LOCKED_PASSWORD }}
+        run: ./mvnw -B -ntp test
