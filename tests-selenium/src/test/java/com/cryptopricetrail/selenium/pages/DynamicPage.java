@@ -41,7 +41,8 @@ public class DynamicPage extends BasePage {
     public void verifyEmbeddedWidgets() {
         driver.switchTo().frame(awaitVisible(byTestId("chart-iframe")));
         try {
-            awaitTextContains(byTestId("iframe-title"), "Embedded BTC chart");
+            wait.until(d -> d.findElement(byTestId("iframe-title")).getText()
+                    .equalsIgnoreCase("Embedded BTC chart"));
         } finally {
             driver.switchTo().defaultContent();
         }

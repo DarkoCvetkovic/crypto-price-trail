@@ -1,5 +1,7 @@
 name: Browser regression
 on:
+  push:
+    branches: [qa/business-happy-path-burn]
   pull_request:
     paths:
       - 'tests-playwright/**'
@@ -24,7 +26,7 @@ jobs:
       fail-fast: false
       matrix:
         suite: [playwright, cypress, selenium]
-        iteration: ${{ fromJSON(inputs.burn && '[1, 2, 3]' || '[1]') }}
+        iteration: ${{ fromJSON((inputs.burn || github.event_name == 'push') && '[1, 2, 3]' || '[1]') }}
     defaults:
       run:
         working-directory: tests-${{ matrix.suite }}
@@ -49,7 +51,7 @@ jobs:
           ADMIN_PASSWORD: ${{ secrets.ADMIN_PASSWORD }}
           LOCKED_USERNAME: ${{ secrets.LOCKED_USERNAME }}
           LOCKED_PASSWORD: ${{ secrets.LOCKED_PASSWORD }}
-        run: npm test -- ${{ inputs.burn && '--retries=0' || '' }}
+        run: npm test -- ${{ (inputs.burn || github.event_name == 'push') && '--retries=0' || '' }}
       - name: Run cypress
         if: matrix.suite == 'cypress'
         env:
@@ -59,7 +61,7 @@ jobs:
           CYPRESS_ADMIN_PASSWORD: ${{ secrets.ADMIN_PASSWORD }}
           CYPRESS_LOCKED_USERNAME: ${{ secrets.LOCKED_USERNAME }}
           CYPRESS_LOCKED_PASSWORD: ${{ secrets.LOCKED_PASSWORD }}
-        run: npm run cy:run -- ${{ inputs.burn && '--config retries=0' || '' }}
+        run: npm run cy:run -- ${{ (inputs.burn || github.event_name == 'push') && '--config retries=0' || '' }}
       - name: Run selenium
         if: matrix.suite == 'selenium'
         env:
@@ -70,4 +72,4 @@ jobs:
           ADMIN_PASSWORD: ${{ secrets.ADMIN_PASSWORD }}
           LOCKED_USERNAME: ${{ secrets.LOCKED_USERNAME }}
           LOCKED_PASSWORD: ${{ secrets.LOCKED_PASSWORD }}
-        run: ./mvnw -B -ntp ${{ inputs.burn && '-Dsurefire.rerunFailingTestsCount=0' || '' }} test
+        run: ./mvnw -B -ntp ${{ (inputs.burn || github.event_name == 'push') && '-Dsurefire.rerunFailingTestsCount=0' || '' }} test

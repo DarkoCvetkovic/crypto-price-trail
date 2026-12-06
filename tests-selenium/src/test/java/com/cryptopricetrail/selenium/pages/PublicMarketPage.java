@@ -4,6 +4,7 @@ import org.openqa.selenium.By;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.support.ui.ExpectedConditions;
+import org.openqa.selenium.support.ui.Select;
 
 import java.util.List;
 
@@ -34,7 +35,7 @@ public class PublicMarketPage extends BasePage {
 
     public void filterEthereum() {
         selectByValue(byTestId("market-sort"), "price");
-        selectByValue(byTestId("market-category"), "Smart contracts");
+        selectByVisibleText("market-category", "Smart contracts");
         type(byTestId("asset-search"), "eth");
     }
 
@@ -117,7 +118,7 @@ public class PublicMarketPage extends BasePage {
 
     public void filterNews() {
         openPath("/news");
-        selectByValue(byTestId("news-source"), "Bitcoin Optech");
+        selectByVisibleText("news-source", "Bitcoin Optech");
         type(byTestId("news-search"), "Newsletter");
     }
 
@@ -154,6 +155,10 @@ public class PublicMarketPage extends BasePage {
     public void verifyChartPeriod(String period) {
         awaitPressed("chart-" + period);
         awaitVisible(byTestId("load-chart"));
+    }
+
+    private void selectByVisibleText(String id, String label) {
+        new Select(awaitVisible(byTestId(id))).selectByVisibleText(label);
     }
 
     private void awaitPressed(String id) {
