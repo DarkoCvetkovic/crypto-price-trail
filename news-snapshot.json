@@ -1,5 +1,12 @@
 [
   {
+    "source": "Ethereum Foundation",
+    "url": "https://blog.ethereum.org/en/2026/12/06/bn254-security-warning",
+    "title": "A security warning about the BN254 curve",
+    "date": "2026-12-06",
+    "excerpt": "This is a security warning about BN254, a curve relied upon by Tornado Cash and other SNARK-based systems across Ethereum and other networks. BN254 should now be treated as insecure, including against classical, non-quantum attackers.…"
+  },
+  {
     "source": "Bitcoin Optech",
     "url": "https://bitcoinops.org/en/newsletters/2026/12/04/",
     "title": "Bitcoin Optech Newsletter #434",
@@ -104,13 +111,6 @@
     "title": "Bitcoin Optech Newsletter #430",
     "date": "2026-11-06",
     "excerpt": "This week’s newsletter summarizes continued discussion about using TCP hole punching to make nodes behind home routers reachable and describes a draft BIP for standardizing the spending policies that co-signers enforce when emulating…"
-  },
-  {
-    "source": "Ethereum Foundation",
-    "url": "https://blog.ethereum.org/en/2026/11/03/digital-pub-infra",
-    "title": "Designing for sovereignty: Ethereum for digital public infrastructure",
-    "date": "2026-11-03",
-    "excerpt": "Public services increasingly rely on digital systems that enable institutions to collaborate across organizational and national boundaries. Such cooperation may involve government agencies verifying documents issued by other authorities,…"
   },
   {
     "source": "Bitcoin Optech",
