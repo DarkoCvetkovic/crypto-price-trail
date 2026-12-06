@@ -23,4 +23,13 @@ public class ApiExplorerKeywords {
         Allure.step("Verify the API Explorer renders its request groups and empty response state",
                 apiExplorerPage::verifyShellReady);
     }
+
+    public void actionRunRequest(String key) {
+        Allure.step("Run the demo API request " + key, () -> apiExplorerPage.runRequest(key));
+    }
+
+    public void checkSuccessfulResponse(String methodAndPath, String bodyContent) {
+        Allure.step("Verify the successful response body for " + methodAndPath,
+                () -> apiExplorerPage.verifySuccess(methodAndPath, "200", bodyContent));
+    }
 }

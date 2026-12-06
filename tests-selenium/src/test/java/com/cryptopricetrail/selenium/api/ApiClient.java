@@ -28,6 +28,14 @@ public final class ApiClient {
         return loginSession(username, password).token();
     }
 
+    public static byte[] getCoinLogo(long id) {
+        return given().baseUri(Config.apiUrl())
+                .header("Authorization", "Bearer " + adminToken())
+                .when().get("/api/coins/" + id + "/logo")
+                .then().statusCode(200).contentType("image/svg+xml")
+                .extract().asByteArray();
+    }
+
     public static String adminToken() {
         var admin = Users.admin();
         return loginToken(admin.username(), admin.password());

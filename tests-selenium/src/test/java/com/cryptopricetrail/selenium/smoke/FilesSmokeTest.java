@@ -26,4 +26,12 @@ class FilesSmokeTest extends BaseTest {
         files.actionOpenFiles();
         files.checkFilesShellReady();
     }
+
+    @org.junit.jupiter.params.ParameterizedTest
+    @org.junit.jupiter.params.provider.ValueSource(strings = {"csv", "json"})
+    void downloadsPortfolioInSelectedFormat(String format) {
+        files.actionOpenFiles();
+        files.actionDownloadPortfolio(format);
+        files.checkDownloadedPortfolio(downloads, format);
+    }
 }

@@ -28,4 +28,14 @@ public class ApiExplorerPage extends BasePage {
         awaitVisible(GROUP_SIMULATIONS);
         awaitVisible(RESPONSE_EMPTY);
     }
+
+    public void runRequest(String key) {
+        click(byTestId("api-run-" + key));
+    }
+
+    public void verifySuccess(String methodAndPath, String status, String content) {
+        awaitTextContains(byTestId("api-response-request"), methodAndPath);
+        awaitTextContains(byTestId("api-response-status"), status);
+        awaitTextContains(byTestId("api-response-body"), content);
+    }
 }

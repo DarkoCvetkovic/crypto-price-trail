@@ -367,3 +367,77 @@ export function action_goOffline(marketEnvironment: MarketEnvironment) {
 export function check_retainedCachedPrice(marketPage: PublicMarketPage, stamp: string) {
   return test.step('Verify retained cached price', () => marketPage.retainedCachedPrice(stamp))
 }
+
+export function action_serveBusinessMarket(environment: MarketEnvironment) {
+  return test.step('Serve three quotes with different rank, price and category order', () =>
+    environment.serveBusinessMarket())
+}
+
+export function action_filterPublisherHeadlines(page: PublicMarketPage) {
+  return test.step('Filter news by publisher and newsletter search', () =>
+    page.filterPublisherHeadlines())
+}
+
+export function check_publisherHeadlines(page: PublicMarketPage) {
+  return test.step('Verify matching headlines and original publisher link', () =>
+    page.verifyPublisherHeadlines())
+}
+
+export function action_exploreGuide(page: PublicMarketPage) {
+  return test.step('Find self-custody in the glossary and open the holdings FAQ', () =>
+    page.exploreGuide())
+}
+
+export function check_guideResult(page: PublicMarketPage) {
+  return test.step('Verify the resulting definition and visible FAQ answer', () =>
+    page.verifyGuideResult())
+}
+
+export function action_selectMarketSearch(page: PublicMarketPage) {
+  return test.step('Combine price sort, category and search on the public market', () =>
+    page.selectMarketSearch())
+}
+
+export function check_selectedEthereum(page: PublicMarketPage) {
+  return test.step('Verify Ethereum is the matching asset', () => page.verifySelectedEthereum())
+}
+
+export const action_seedQuoteRegression = (environment: MarketEnvironment) =>
+  test.step('Seed current browser quotes and respond with an older HTTP 200', () =>
+    environment.seedQuoteRegression())
+
+export const check_retainedQuoteRegression = (
+  page: PublicMarketPage,
+  environment: MarketEnvironment,
+) =>
+  test.step('Verify displayed quote, saved quote, visit timestamp, and chart observation do not regress', async () => {
+    await page.retainedQuoteRegression()
+    await environment.verifyQuoteRegressionStorage()
+  })
+
+export const action_updateQuoteRegression = (environment: MarketEnvironment) =>
+  test.step('Provide a newer provider quote', () => environment.updateQuoteRegression())
+
+export const action_retryQuotes = (page: PublicMarketPage) =>
+  test.step('Retry the provider', () => page.retryQuotes())
+
+export const check_refreshedQuoteRegression = (page: PublicMarketPage) =>
+  test.step('Verify the newer provider quote is applied', () => page.refreshedQuoteRegression())
+
+export const action_filterSavedBitcoin = (page: PublicMarketPage) =>
+  test.step('Save Bitcoin, then filter it out of the watchlist with the stablecoin category', () =>
+    page.filterSavedBitcoin())
+
+export const check_filteredWatchlist = (page: PublicMarketPage) =>
+  test.step('Explain that the active category hides the saved coin', () => page.filteredWatchlist())
+
+export const action_clearMarketFilters = (page: PublicMarketPage) =>
+  test.step('Clear active market filters', () => page.clearMarketFilters())
+
+export const action_replacePublishedQuote = (environment: MarketEnvironment) =>
+  test.step('Publish a provider quote 10 percent higher than the first visit snapshot', () =>
+    environment.replacePublishedQuote())
+
+export const check_previousPublishedPrice = (page: PublicMarketPage) =>
+  test.step('Show the gain relative to the previously viewed published quote', () =>
+    page.previousPublishedPrice())

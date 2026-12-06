@@ -5,7 +5,10 @@ import com.cryptopricetrail.selenium.constants.Users;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.extension.RegisterExtension;
+import org.junit.jupiter.api.io.TempDir;
 import org.openqa.selenium.WebDriver;
+
+import java.nio.file.Path;
 
 /**
  * Base for all UI tests: resets the backend seed, opens a fresh browser per
@@ -15,13 +18,16 @@ public abstract class BaseTest {
 
     protected WebDriver driver;
 
+    @TempDir
+    protected Path downloads;
+
     @RegisterExtension
     final ScreenshotOnFailure screenshotOnFailure = new ScreenshotOnFailure(() -> driver);
 
     @BeforeEach
     void startDriver() {
         ApiClient.resetBackend();
-        driver = DriverFactory.create();
+        driver = DriverFactory.create(downloads);
     }
 
     protected void loginViaApi(Users.Credentials credentials) {

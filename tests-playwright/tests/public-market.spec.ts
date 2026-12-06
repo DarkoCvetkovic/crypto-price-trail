@@ -193,3 +193,51 @@ test('First visit during an outage, automatic retry, and offline reload', async 
   await market.action_reload(marketPage)
   await market.check_retainedCachedPrice(marketPage, stamp)
 })
+
+test('Guest filters news by publisher and searches its headlines', async ({ marketPage }) => {
+  await market.action_filterPublisherHeadlines(marketPage)
+  await market.check_publisherHeadlines(marketPage)
+})
+
+test('Guest finds a glossary entry and expands the holdings FAQ', async ({ marketPage }) => {
+  await market.action_exploreGuide(marketPage)
+  await market.check_guideResult(marketPage)
+})
+
+test('Guest combines category, sort and asset search', async ({
+  marketPage,
+  marketEnvironment,
+}) => {
+  await market.action_serveBusinessMarket(marketEnvironment)
+  await market.action_openMarket(marketPage)
+  await market.action_selectMarketSearch(marketPage)
+  await market.check_selectedEthereum(marketPage)
+})
+
+test('Older HTTP 200 cannot replace newer quotes, visit baseline or observations', async ({
+  marketEnvironment,
+  marketPage,
+}) => {
+  await market.action_seedQuoteRegression(marketEnvironment)
+  await market.action_openMarket(marketPage)
+  await market.check_retainedQuoteRegression(marketPage, marketEnvironment)
+  await market.action_updateQuoteRegression(marketEnvironment)
+  await market.action_retryQuotes(marketPage)
+  await market.check_refreshedQuoteRegression(marketPage)
+})
+
+test('Published first visit is comparable and a category-filtered watchlist can recover', async ({
+  marketEnvironment,
+  marketPage,
+}) => {
+  await market.action_startOffline(marketEnvironment)
+  await market.action_openMarket(marketPage)
+  await market.check_offlineMarket(marketPage)
+  await market.action_filterSavedBitcoin(marketPage)
+  await market.check_filteredWatchlist(marketPage)
+  await market.action_clearMarketFilters(marketPage)
+  await market.check_savedBitcoin(marketPage)
+  await market.action_replacePublishedQuote(marketEnvironment)
+  await market.action_reload(marketPage)
+  await market.check_previousPublishedPrice(marketPage)
+})

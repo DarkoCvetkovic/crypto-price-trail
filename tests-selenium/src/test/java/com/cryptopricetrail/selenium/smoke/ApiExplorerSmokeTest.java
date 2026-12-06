@@ -26,4 +26,11 @@ class ApiExplorerSmokeTest extends BaseTest {
         apiExplorer.actionOpenApiExplorer();
         apiExplorer.checkApiExplorerShellReady();
     }
+
+    @Test
+    void executesCoinListAndReadsItsResponse() {
+        apiExplorer.actionOpenApiExplorer();
+        apiExplorer.actionRunRequest("list-coins");
+        apiExplorer.checkSuccessfulResponse("GET /api/coins", "Bitcoin");
+    }
 }

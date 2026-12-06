@@ -23,4 +23,17 @@ public class DynamicKeywords {
         Allure.step("Verify the live ticker card, delayed button and lazy list render",
                 dynamicPage::verifyShellReady);
     }
+
+    public void actionClickAfterDelay() {
+        Allure.step("Wait for the demo button and click it", dynamicPage::clickAfterDelay);
+    }
+
+    public void checkDelayedConfirmation() {
+        Allure.step("Verify the delayed action confirmation", dynamicPage::verifyDelayedConfirmation);
+    }
+
+    public void checkEmbeddedWidgets() {
+        Allure.step("Verify the iframe chart and shadow widget display their values",
+                dynamicPage::verifyEmbeddedWidgets);
+    }
 }
