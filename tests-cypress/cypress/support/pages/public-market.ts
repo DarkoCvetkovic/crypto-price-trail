@@ -60,7 +60,9 @@ export const publicMarketBusinessPage = {
       .should(items => {
         expect(items.length).to.be.greaterThan(1)
         for (const item of items) {
-          expect(item.querySelector('a')?.getAttribute('href')).to.match(/^https:\/\/bitcoinops\.org\//)
+          expect(item.querySelector('a')?.getAttribute('href')).to.match(
+            /^https:\/\/bitcoinops\.org\//,
+          )
         }
       })
       .first()
