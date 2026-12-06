@@ -22,4 +22,20 @@ public class FilesKeywords {
     public void checkFilesShellReady() {
         Allure.step("Verify the upload and download cards render", filesPage::verifyShellReady);
     }
+
+    public void actionDownloadPortfolio(String format) {
+        Allure.step("Download portfolio as " + format, () -> filesPage.downloadPortfolio(format));
+    }
+
+    public void checkDownloadedPortfolio(String format) {
+        Allure.step("Verify the export confirmation for " + format, () -> filesPage.verifyDownload(format));
+    }
+
+    public void actionUploadLogo(java.nio.file.Path path) {
+        Allure.step("Upload a valid image for the first seeded coin", () -> filesPage.uploadLogo(path));
+    }
+
+    public void checkLogoUpload() {
+        Allure.step("Verify logo upload confirmation", filesPage::verifyLogoUpload);
+    }
 }

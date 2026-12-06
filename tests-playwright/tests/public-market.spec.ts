@@ -193,3 +193,23 @@ test('First visit during an outage, automatic retry, and offline reload', async 
   await market.action_reload(marketPage)
   await market.check_retainedCachedPrice(marketPage, stamp)
 })
+
+test('Guest filters news by publisher and searches its headlines', async ({ marketPage }) => {
+  await market.action_filterPublisherHeadlines(marketPage)
+  await market.check_publisherHeadlines(marketPage)
+})
+
+test('Guest finds a glossary entry and expands the holdings FAQ', async ({ marketPage }) => {
+  await market.action_exploreGuide(marketPage)
+  await market.check_guideResult(marketPage)
+})
+
+test('Guest combines category, sort and asset search', async ({
+  marketPage,
+  marketEnvironment,
+}) => {
+  await market.action_serveConversionPair(marketEnvironment)
+  await market.action_openMarket(marketPage)
+  await market.action_selectMarketSearch(marketPage)
+  await market.check_selectedEthereum(marketPage)
+})

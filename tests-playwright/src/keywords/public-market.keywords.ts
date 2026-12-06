@@ -367,3 +367,32 @@ export function action_goOffline(marketEnvironment: MarketEnvironment) {
 export function check_retainedCachedPrice(marketPage: PublicMarketPage, stamp: string) {
   return test.step('Verify retained cached price', () => marketPage.retainedCachedPrice(stamp))
 }
+
+export function action_filterPublisherHeadlines(page: PublicMarketPage) {
+  return test.step('Filter news by publisher and newsletter search', () =>
+    page.filterPublisherHeadlines())
+}
+
+export function check_publisherHeadlines(page: PublicMarketPage) {
+  return test.step('Verify matching headlines and original publisher link', () =>
+    page.verifyPublisherHeadlines())
+}
+
+export function action_exploreGuide(page: PublicMarketPage) {
+  return test.step('Find self-custody in the glossary and open the holdings FAQ', () =>
+    page.exploreGuide())
+}
+
+export function check_guideResult(page: PublicMarketPage) {
+  return test.step('Verify the resulting definition and visible FAQ answer', () =>
+    page.verifyGuideResult())
+}
+
+export function action_selectMarketSearch(page: PublicMarketPage) {
+  return test.step('Combine price sort, category and search on the public market', () =>
+    page.selectMarketSearch())
+}
+
+export function check_selectedEthereum(page: PublicMarketPage) {
+  return test.step('Verify Ethereum is the matching asset', () => page.verifySelectedEthereum())
+}

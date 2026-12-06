@@ -26,4 +26,12 @@ class DynamicSmokeTest extends BaseTest {
         dynamic.actionOpenDynamic();
         dynamic.checkDynamicShellReady();
     }
+
+    @Test
+    void usesTheDelayedButtonAndReadsEmbeddedWidgets() {
+        dynamic.actionOpenDynamic();
+        dynamic.actionClickAfterDelay();
+        dynamic.checkDelayedConfirmation();
+        dynamic.checkEmbeddedWidgets();
+    }
 }

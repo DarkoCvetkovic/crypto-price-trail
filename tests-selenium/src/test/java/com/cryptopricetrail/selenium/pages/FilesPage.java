@@ -28,4 +28,24 @@ public class FilesPage extends BasePage {
         awaitVisible(DOWNLOAD_CARD);
         awaitVisible(DOWNLOAD_CSV);
     }
+
+    public void downloadPortfolio(String format) {
+        click(byTestId("download-" + format));
+    }
+
+    public void verifyDownload(String format) {
+        awaitTextContains(byTestId("download-success"), "portfolio." + format + " downloaded");
+    }
+
+    public void uploadLogo(java.nio.file.Path path) {
+        wait.until(d -> d.findElements(By.cssSelector("[data-testid='upload-coin'] option")).size() > 1);
+        new org.openqa.selenium.support.ui.Select(awaitVisible(byTestId("upload-coin"))).selectByIndex(1);
+        driver.findElement(byTestId("upload-input")).sendKeys(path.toAbsolutePath().toString());
+        awaitVisible(byTestId("upload-preview"));
+        click(byTestId("upload-submit"));
+    }
+
+    public void verifyLogoUpload() {
+        awaitTextContains(byTestId("upload-success"), "Logo uploaded for");
+    }
 }

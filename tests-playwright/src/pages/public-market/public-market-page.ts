@@ -411,4 +411,48 @@ export class PublicMarketPage extends MarketBoardPage {
     await expect(source).toHaveText('Delayed · ' + stamp)
     await expect(this.priceBoard).toContainText('$321.00')
   }
+  async filterPublisherHeadlines() {
+    await this.page.goto('/news')
+    await this.page.getByTestId('news-source').selectOption('Bitcoin Optech')
+    await this.page.getByTestId('news-search').fill('Newsletter')
+  }
+
+  async verifyPublisherHeadlines() {
+    const articles = this.page.locator('.news-list li')
+    await expect(articles.first()).toBeVisible()
+    await expect(articles.filter({ hasNotText: 'Bitcoin Optech' })).toHaveCount(0)
+    await expect(articles.filter({ hasNotText: 'Newsletter' })).toHaveCount(0)
+    await expect(articles.first().getByRole('link')).toHaveAttribute(
+      'href',
+      /^https:\/\/bitcoinops\.org\//,
+    )
+  }
+
+  async exploreGuide() {
+    await this.page.goto('/guide')
+    await this.page.getByTestId('glossary-search').fill('self-custody')
+    await this.page.getByTestId('faq-3').click()
+  }
+
+  async verifyGuideResult() {
+    await expect(this.page.locator('.glossary-grid h3')).toHaveText(['Self-custody'])
+    await expect(
+      this.page
+        .getByTestId('faq-3')
+        .locator('..')
+        .getByText('No. Public holdings are quantities and costs', { exact: false }),
+    ).toBeVisible()
+  }
+
+  async selectMarketSearch() {
+    await this.page.getByTestId('market-sort').selectOption('price')
+    await this.page.getByTestId('market-category').selectOption('Smart contracts')
+    await this.page.getByTestId('asset-search').fill('eth')
+  }
+
+  async verifySelectedEthereum() {
+    const assets = this.page.locator('.quotes tbody [data-testid^="select-"]')
+    await expect(assets).toHaveCount(1)
+    await expect(assets.first()).toHaveAttribute('data-testid', 'select-ETH')
+  }
 }
