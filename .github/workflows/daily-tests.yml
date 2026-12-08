@@ -413,7 +413,8 @@ jobs:
         jmeter,
         publish-reports,
       ]
-    if: always() && github.ref == 'refs/heads/main'
+    # Email delivery is disabled; reports remain in GitHub and the portfolio.
+    if: ${{ false }}
     steps:
       - name: Compose the report
         id: report
