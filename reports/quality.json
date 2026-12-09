@@ -1,9 +1,9 @@
 {
-  "run": 47291218563,
+  "run": 48387366633,
   "attempt": 1,
   "branch": "main",
-  "commit": "a1e7a7a5efa47e8732be241e8a699854ffe83961",
-  "date": "2026-12-04T07:50:59.068896+00:00",
+  "commit": "288885f49cb15f426caa6b87ad4481bffab680a8",
+  "date": "2026-12-09T19:44:16.504694+00:00",
   "suites": {
     "backend": {
       "status": "success",
@@ -14,28 +14,28 @@
     "frontend": {
       "status": "success",
       "report": true,
-      "covered": 151,
-      "total": 153
+      "covered": 163,
+      "total": 164
     },
     "cypress": {
       "status": "success",
       "report": true,
-      "passed": 77,
-      "total": 77
+      "passed": 85,
+      "total": 85
     },
     "playwright": {
       "status": "success",
       "report": true,
-      "expected": 326,
-      "total": 326,
+      "expected": 341,
+      "total": 341,
       "flaky": 0,
       "skipped": 0
     },
     "selenium": {
       "status": "success",
       "report": true,
-      "passed": 50,
-      "total": 50
+      "passed": 64,
+      "total": 64
     },
     "jmeter": {
       "status": "success",
