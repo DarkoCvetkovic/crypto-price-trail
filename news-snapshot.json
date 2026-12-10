@@ -1,6 +1,13 @@
 [
   {
     "source": "Ethereum Foundation",
+    "url": "https://blog.ethereum.org/en/2026/12/09/introducing-kernel",
+    "title": "Introducing the Ethereum Kernel",
+    "date": "2026-12-09",
+    "excerpt": "Ethereum runs on work most people never see: client software updated for every upgrade, testing that keeps hard forks smooth, and security bugs handled discreetly before anyone can exploit them. Most of it is open source work that serves…"
+  },
+  {
+    "source": "Ethereum Foundation",
     "url": "https://blog.ethereum.org/en/2026/12/08/pqai-2",
     "title": "PQAI #2: Cryptographic War Mode",
     "date": "2026-12-08",
@@ -47,13 +54,6 @@
     "title": "PQAI #1: One hash to rule them all — Keccak-256 for Ethereum's post-quantum, post-AI era",
     "date": "2026-11-24",
     "excerpt": "*This decision is the product of a multi-year effort, with many researchers and engineers inside and outside the EF contributing the ideas, proving breakthroughs, and feedback that got us here—including the Binius authors, the WHIR…"
-  },
-  {
-    "source": "Ethereum Foundation",
-    "url": "https://blog.ethereum.org/en/2026/11/23/pqai-0",
-    "title": "PQAI #0: Preparing Ethereum for a post-quantum, post-AI world",
-    "date": "2026-11-23",
-    "excerpt": "Coming away from Devcon in Mumbai, one thing was clear across client teams, researchers, and the wider Ethereum community: people are ready to take on Ethereum's next major transition. The EF has been planning mitigations to the threat…"
   },
   {
     "source": "Bitcoin Optech",
