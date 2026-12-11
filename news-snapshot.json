@@ -1,5 +1,12 @@
 [
   {
+    "source": "Bitcoin Optech",
+    "url": "https://bitcoinops.org/en/newsletters/2026/12/11/",
+    "title": "Bitcoin Optech Newsletter #435",
+    "date": "2026-12-11",
+    "excerpt": "This week’s newsletter summarizes a proposed design for a Bitcoin cryptography upgrade, describes a draft BIP defining a canonical form for output script descriptors, links to a draft BIP for the messages exchanged between wallets and…"
+  },
+  {
     "source": "Ethereum Foundation",
     "url": "https://blog.ethereum.org/en/2026/12/09/introducing-kernel",
     "title": "Introducing the Ethereum Kernel",
@@ -104,12 +111,5 @@
     "url": "https://bitcoincore.org/en/2026/11/10/disclose-cve-2025-62861/",
     "title": "CVE-2025-62861 - Block template creation halted by TRUC sibling eviction during reorg",
     "date": "2026-11-10"
-  },
-  {
-    "source": "Bitcoin Optech",
-    "url": "https://bitcoinops.org/en/newsletters/2026/11/06/",
-    "title": "Bitcoin Optech Newsletter #430",
-    "date": "2026-11-06",
-    "excerpt": "This week’s newsletter summarizes continued discussion about using TCP hole punching to make nodes behind home routers reachable and describes a draft BIP for standardizing the spending policies that co-signers enforce when emulating…"
   }
 ]
